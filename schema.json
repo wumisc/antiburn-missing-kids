@@ -1,0 +1,60 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://raw.githubusercontent.com/wumisc/antiburn-missing-kids/main/schema.json",
+ "title": "antiburn-kids",
+ "description": "公益找孩子开放接口（antiburn-kids/v1）。只校验结构与类型，不限制新增字段；接入方应按「缺字段即跳过」的方式渲染，不要因为多出字段而报错。",
+ "type": "object",
+ "required": ["schema", "updated", "items"],
+ "properties": {
+  "schema": { "type": "integer", "const": 1, "description": "数据版本。只增不改语义；破坏性变更才升到 2。" },
+  "updated": { "type": "string", "description": "抓取时间，ISO-8601 UTC，例如 2026-11-26T16:41:25Z。" },
+  "source": { "type": "string", "description": "数据来源描述，用于页脚展示。" },
+  "source_url": { "type": "string", "format": "uri", "description": "来源官网。" },
+  "notice": { "type": "string", "description": "免责与线索指引，必须原样展示或至少展示「发现线索请拨 110」。" },
+  "layout": { "type": "string", "description": "布局规范文件名，当前为 layout.json。" },
+  "api": { "type": "string", "description": "接口标识，当前为 antiburn-kids/v1。" },
+  "contact": {
+   "type": "object",
+   "description": "官方联系方式，来自宝贝回家官网，随数据一起下发，接入方不要硬编码。",
+   "properties": {
+    "tel": { "type": "string" },
+    "mobile": { "type": "string" },
+    "email": { "type": "string" },
+    "qq_group": { "type": "string" },
+    "service_time": { "type": "string" },
+    "address": { "type": "string" }
+   }
+  },
+  "items": {
+   "type": "array",
+   "description": "家寻宝贝（家长找孩子）。按注册日期倒序，最新优先。合格条目少于 3 条时抓取脚本不覆盖旧数据。",
+   "items": { "$ref": "#/definitions/kid" }
+  },
+  "items_findhome": {
+   "type": "array",
+   "description": "宝贝寻家（孩子找家），与 items 方向相反，必须分开展示。可能为空数组。",
+   "items": { "$ref": "#/definitions/kid" }
+  }
+ },
+ "definitions": {
+  "kid": {
+   "type": "object",
+   "required": ["id", "name", "category", "url"],
+   "properties": {
+    "id": { "type": ["integer", "string"], "description": "宝贝回家启事编号，全局唯一，可用于去重与照片缓存命名。" },
+    "name": { "type": "string", "description": "姓名或称呼。" },
+    "category": { "type": "string", "enum": ["家寻宝贝", "宝贝寻家"], "description": "启事方向，决定文案里的「走失 / 失散」。" },
+    "gender": { "type": "string", "description": "男 / 女，可能为空。" },
+    "birth": { "type": "string", "description": "出生日期，YYYY-MM-DD。" },
+    "height": { "type": "string", "description": "失踪时身高，如 96CM；出现「未知CM」时按空值处理。" },
+    "type": { "type": "string", "description": "走失类型，如 被拐 / 遗弃 / 走失 / 离家出走。" },
+    "lost_time": { "type": "string", "description": "走失 / 失散时间。" },
+    "lost_place": { "type": "string", "description": "走失地点，省,市,区,详细地址，逗号分隔。" },
+    "feature": { "type": "string", "description": "体貌特征。" },
+    "reg_date": { "type": "string", "description": "登记日期，YYYY-MM-DD，用于倒序。" },
+    "url": { "type": "string", "format": "uri", "description": "启事原文页，必须可点。" },
+    "photo": { "type": "string", "format": "uri", "description": "照片地址。可能为空、可能防盗链，失败就走占位。" }
+   }
+  }
+ }
+}

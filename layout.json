@@ -1,0 +1,141 @@
+{
+ "layout": "antiburn-kids-layout",
+ "version": 1,
+ "updated": "2026-11-29T15:30:00Z",
+ "about": "公益找孩子板块的页面布局规范。只固定「结构、字段顺序、文案模板、轮换规则」，不固定配色与字号；tokens 里的 dp 值是 antiburn 参考实现的默认值，接入方按自己的设计系统换算即可。机器可读，接入方可以据此自动渲染，也可以只取 children 的顺序。",
+ "tokens": {
+  "card_radius_dp": 18,
+  "card_padding_dp": 16,
+  "thumb_size_dp": 72,
+  "thumb_radius_dp": 12,
+  "thumb_scale": "crop",
+  "thumb_placeholder": "寻",
+  "detail_image_height_dp": 280,
+  "detail_image_radius_dp": 16,
+  "detail_image_scale": "crop",
+  "field_line_gap_dp": 4,
+  "chevron": "›"
+ },
+ "rotate": {
+  "slots": 4,
+  "slot_map": [
+   { "index": 0, "list": "items", "category": "家寻宝贝" },
+   { "index": 1, "list": "items", "category": "家寻宝贝" },
+   { "index": 2, "list": "items_findhome", "category": "宝贝寻家" },
+   { "index": 3, "list": "items_findhome", "category": "宝贝寻家" }
+  ],
+  "period_days": 2,
+  "advance": "每隔 period_days 天，四个槽位各前进一位（同一天内不重复）；列表本身按注册日期倒序，所以锚点处永远是最新发布的",
+  "reset_on": "顶层 updated 变化时游标归零，新发布的第一时间顶到最前",
+  "empty_list": "对应 list 为空时整块不渲染，不留空壳",
+  "state": "游标只需存一个整数（当前展示到第几位）；接入方可改用「日期 ÷ period_days」取模，效果一致"
+ },
+ "home_card": {
+  "container": { "type": "card", "clickable": "whole", "radius_token": "card_radius_dp", "padding_token": "card_padding_dp" },
+  "direction": "row",
+  "children": [
+   {
+    "slot": "photo",
+    "type": "image",
+    "source": "item.photo",
+    "size_token": "thumb_size_dp",
+    "radius_token": "thumb_radius_dp",
+    "scale_token": "thumb_scale",
+    "placeholder_text": "寻",
+    "placeholder_token": "thumb_placeholder",
+    "missing": "没有 photo 或下载失败时画占位字，不撑开布局"
+   },
+   {
+    "slot": "text",
+    "type": "column",
+    "weight": 1,
+    "children": [
+     { "order": 0, "field": "category", "visible": "非空才显示", "emphasis": "accent/bold", "text_style": "labelSmall" },
+     { "order": 1, "field": ["name", "gender", "type"], "separator": "，", "text_style": "bodyMedium/bold", "note": "姓名，性别，类型——一句读完" },
+     { "order": 2, "field": ["lost_time", "verb", "lost_place"], "separator": "", "text_style": "labelSmall", "max_lines": 2, "verb": { "家寻宝贝": " 走失 · ", "宝贝寻家": " 失散 · " } }
+    ]
+   },
+   { "slot": "chevron", "type": "text", "content_token": "chevron", "note": "纯装饰，读屏不读它" }
+  ],
+  "a11y": {
+   "merge": "整卡一个节点（mergeDescendants），一次读完，照片与箭头不单独发声",
+   "template": "公益寻亲，{category}，{name}，{gender}，{type}，{lost_time}{verb}{lost_place}，点按查看详情",
+   "loading": "公益寻亲，正在加载",
+   "click_label": "查看寻亲详情"
+  }
+ },
+ "detail_page": {
+  "sections": [
+   {
+    "slot": "hero",
+    "type": "image",
+    "source": "item.photo",
+    "width": "fill",
+    "height_token": "detail_image_height_dp",
+    "radius_token": "detail_image_radius_dp",
+    "scale_token": "detail_image_scale",
+    "content_description": "{name} 的照片"
+   },
+   {
+    "slot": "title",
+    "type": "text",
+    "field": ["name", "gender", "type"],
+    "separator": " · ",
+    "text_style": "titleLarge/bold"
+   },
+   {
+    "slot": "fields",
+    "type": "column",
+    "line_template": "{label}：{value}",
+    "gap_token": "field_line_gap_dp",
+    "order": [
+     { "label": "出生日期", "field": "birth" },
+     { "label": "失踪时身高", "field": "height" },
+     { "label": "走失时间", "field": "lost_time" },
+     { "label": "走失地点", "field": "lost_place" },
+     { "label": "体貌特征", "field": "feature" },
+     { "label": "登记日期", "field": "reg_date" }
+    ],
+    "skip": ["空字符串", "未知CM"],
+    "a11y": "六条字段合成一个读屏节点，一次读完"
+   },
+   {
+    "slot": "actions",
+    "type": "row",
+    "buttons": [
+     { "text": "查看原文 ↗", "target": "item.url" },
+     { "text": "宝贝回家官网 ↗", "target": "top.source_url" }
+    ]
+   },
+   {
+    "slot": "contact",
+    "type": "card",
+    "title": "有线索请联系官方",
+    "lines": [
+     { "template": "电话：{tel}（工作日） / {mobile}（节假日）", "fields": ["contact.tel", "contact.mobile"] },
+     { "template": "QQ 接待群：{qq_group} · 信箱：{email}", "fields": ["contact.qq_group", "contact.email"] },
+     { "template": "服务时间：{service_time}", "fields": ["contact.service_time"] },
+     { "template": "发现疑似被拐儿童请第一时间拨 110。", "emphasis": "warn" }
+    ]
+   },
+   {
+    "slot": "notice",
+    "type": "text",
+    "source": "top.notice",
+    "text_style": "labelSmall"
+   },
+   {
+    "slot": "footer",
+    "type": "text",
+    "template": "数据：{source} · 更新于 {updated} · 每 2 天各换一位、最新优先",
+    "fields": ["top.source", "top.updated"]
+   }
+  ]
+ },
+ "do_not": [
+  "不要把 category 合并——家寻宝贝是家长找孩子，宝贝寻家是孩子找家，方向相反，必须分开显示",
+  "不要隐藏或替换 item.url / contact 里的官方联系方式",
+  "不要裁剪、打码、滤镜处理照片",
+  "不要在姓名、走失地点上做「美化」或缩写"
+ ]
+}

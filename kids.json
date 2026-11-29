@@ -1,5 +1,7 @@
 {
  "schema": 1,
+ "api": "antiburn-kids/v1",
+ "layout": "layout.json",
  "updated": "2026-11-26T16:41:25Z",
  "source": "宝贝回家寻子网 baobeihuijia.com · 家寻宝贝",
  "source_url": "https://baobeihuijia.com/bbhj/",
