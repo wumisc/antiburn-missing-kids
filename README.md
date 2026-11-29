@@ -87,7 +87,8 @@ console.log(doc.items[0], doc.contact.tel, doc.notice);
 ## 数据来源与维护
 
 - 数据源：宝贝回家寻子网 baobeihuijia.com，信息版权归宝贝回家志愿者协会与登记人所有。
-- 抓取脚本：antiburn 工程 `tools/fetch_missing_kids.py`；合格条目不足 3 条时**不覆盖旧数据**，避免接口突然变空。
+- 抓取脚本：本仓库 [`tools/fetch_missing_kids.py`](tools/fetch_missing_kids.py)（纯标准库，可单独运行）；合格条目不足 3 条时**不覆盖旧数据**，避免接口突然变空。
+- 自动更新：GitHub Actions [`update-kids`](.github/workflows/update.yml) 每 2 天北京时间 03:00 抓一次，有变化才 commit；抓取失败就保持上一版。
 - 版本策略：新增字段不升 `schema`；字段语义变更或删除才升到 `2`，并保留旧文件一段时间。
 
 发现线索请拨 **110**，或直接联系宝贝回家官方。

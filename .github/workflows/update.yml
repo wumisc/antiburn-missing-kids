@@ -1,0 +1,38 @@
+name: update-kids
+
+# 公益数据自己养自己：每 2 天抓一次，抓不到就不动旧数据。
+# 手动也可以在 Actions 页面点 Run workflow。
+
+on:
+  schedule:
+    - cron: "0 19 */2 * *"        # UTC 19:00 = 北京时间 03:00，隔天一次
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-kids
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch 宝贝回家
+        run: python3 tools/fetch_missing_kids.py --out kids.json
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet kids.json; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "antiburn-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add kids.json
+          git commit -m "data: $(python3 -c 'import json;print(json.load(open("kids.json"))["updated"])')"
+          git push
